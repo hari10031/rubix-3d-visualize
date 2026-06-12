@@ -27,6 +27,7 @@ export function SolveView() {
   const scrambleCube = useCubeStore((s) => s.scrambleCube);
   const { solve, stage } = useSolver();
   const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const solvingRef = useRef(false);
 
   const validation = useMemo(() => validateFacelets(facelets), [facelets]);
@@ -48,7 +49,7 @@ export function SolveView() {
       .finally(() => {
         solvingRef.current = false;
       });
-  }, [facelets, solution, validation.valid, isPristine, solve, setSolution]);
+  }, [facelets, solution, validation.valid, isPristine, solve, setSolution, retryCount]);
 
   /* Empty state: user landed here without a scramble. */
   if (isPristine) {
@@ -102,7 +103,7 @@ export function SolveView() {
         <AlertTriangle className="mx-auto mb-3 size-8 text-sticker-red" />
         <CardTitle className="mb-2">Solver error</CardTitle>
         <p className="mb-6 text-sm text-muted">{error}</p>
-        <Button onClick={() => setError(null)}>Try again</Button>
+        <Button onClick={() => { setError(null); setRetryCount((c) => c + 1); }}>Try again</Button>
       </Card>
     );
   }
